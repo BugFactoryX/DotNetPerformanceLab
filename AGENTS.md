@@ -1,14 +1,18 @@
 # DotNetPerformanceLab agent instructions
 
-DotNetPerformanceLab is an educational .NET performance lab. Write source, comments, CLI output and project documentation in English. Use the language requested for task reports.
+DotNetPerformanceLab is a .NET performance lab with a shared benchmark catalog, a headless CLI and an interactive console. Use English for project code, application text and documentation. Use the requested language for task reports.
 
-## Rule precedence
+## Invariants
 
-Apply platform limits and explicit task authorization first, then the repository's hard rules and approved architecture. Follow the [engineering guidelines](docs/engineering-guidelines.md) and each applicable directory's instructions within that scope.
+- Work within explicit scope and applicable platform permissions. Preserve existing work, benchmark behavior, CLI contracts and recorded evidence unless a change is approved.
+- Keep DesignPatterns read-only. Work only in authorized repositories and environments. Check the owner and consumers before adding configuration.
+- Obtain explicit authorization for staging, commits, pushes, Git settings, hosted settings and destructive Git operations. Release and artifact publication require their own authorization.
+- Protect credentials and private data. Use the [benchmark evidence rules](docs/engineering-guidelines.md#benchmark-engineering) for every performance claim.
+- Keep the frontends and measured processes isolated. Follow the [execution boundary ADR](docs/adr/0001-execution-boundaries.md) and the [result provenance ADR](docs/adr/0002-result-provenance.md).
 
 ## Task routing
 
-Open the instruction chain from the root to every affected path before implementation or review. Check both ends of a move. Open linked rules explicitly when the client does not load them.
+Read the applicable ancestor instructions for each affected path, including both ends of a move. Open the references that govern the change.
 
 | Work | Read |
 | --- | --- |
@@ -16,19 +20,11 @@ Open the instruction chain from the root to every affected path before implement
 | Project boundaries and packages | [Architecture](docs/ARCHITECTURE.md) and [dependency and configuration rules](docs/engineering-guidelines.md#dependencies-and-configuration) |
 | CLI and terminal behavior | [CLI scope](src/DotNetPerformanceLab.Cli/AGENTS.md) and [console scope](src/DotNetPerformanceLab.Console/AGENTS.md) |
 | Measurement and evidence | [Benchmark scope](benchmarks/AGENTS.md) and [benchmark engineering](docs/engineering-guidelines.md#benchmark-engineering) |
-| Testing, CI and review | [Test scope](tests/AGENTS.md) and [verification and review](docs/engineering-guidelines.md#verification-and-review) |
-| Documentation and publishing | [Documentation and publishing](docs/engineering-guidelines.md#documentation-and-publishing) |
+| Testing, CI and review | [Test scope](tests/AGENTS.md), [workflow](docs/governance/workflow.md) and [enforcement](docs/governance/enforcement.md) |
+| Rule ownership or authorization | [Authority plane](docs/governance/authority.md) and [GitHub guide](.github/GITHUB_GUIDE.md) |
 
-Use the [risk-based workflow](docs/engineering-guidelines.md#development-governance). The [contribution guide](CONTRIBUTING.md) owns the local verification commands.
-
-## Hard rules
-
-- Inspect the worktree and affected paths before editing. Preserve existing work and public contracts within the approved ETAP.
-- Keep DesignPatterns read-only. Work within the authorized repositories and environments. Check the owner, consumers and approved path before adding configuration.
-- Obtain explicit authorization for staging, commits, pushes, Git settings, hosted repository settings and destructive Git operations. Treat release and artifact publication as separate actions.
-- Protect credentials and private data. Use the [benchmark evidence rules](docs/engineering-guidelines.md#benchmark-engineering) for every performance claim.
-- Keep canonical documentation aligned with the implementation. Record the checks that ran and their observed outcomes.
+Select LIGHT, STANDARD or STRICT using the [workflow](docs/governance/workflow.md). Run applicable [contribution checks](CONTRIBUTING.md#verification), keep documentation aligned and record observed outcomes.
 
 ## STOP_REQUIRED
 
-Pause the affected action when an authorization, material requirement, architectural boundary or prerequisite remains unresolved after checking the task and source. Report the affected path, governing rule, observed evidence and decision needed under GOV-008. Continue independent work within scope.
+Pause the affected action at an unresolved authorization, material requirement, architecture conflict or essential blocker. Record the path, governing rule, observed facts, missing evidence and required decision under [GOV-008](docs/governance/workflow.md#stop_required). Continue independent authorized work.

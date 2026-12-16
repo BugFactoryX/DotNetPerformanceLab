@@ -12,4 +12,4 @@ Use a package-free shared Core, an independent CLI, a Spectre.Console executable
 
 ## Consequences
 
-Both frontends share one catalog. Headless output stays stable across terminal configurations. A real benchmark needs a validated process plan and workspace, which are scheduled with the first workload. Extra reusable workload code gains a project when its consumers exist.
+Both frontends share one catalog. Headless output stays stable across terminal configurations. Core resolves a workspace and launches the registered host. The host chooses BenchmarkDotNet or a process probe, and the same result bundle reaches either frontend. Workloads provides deterministic fixtures and benchmark logic across the measured processes and demonstrations. [Current execution flows](../ARCHITECTURE.md#measurement-boundary)

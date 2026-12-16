@@ -12,7 +12,7 @@ internal static class CliApplication
           docs <id>                         Print the packaged guide path.
           demo <id>                         Show behavior with a small input.
           run <id> [--profile smoke|standard] [--workspace <path>]
-                                            Run BenchmarkDotNet in the source workspace.
+                                            Run a benchmark in the source workspace.
           help                              Show this help.
           --help                            Show this help.
         """;
@@ -80,6 +80,11 @@ internal static class CliApplication
                 {
                     error.WriteLine("The demonstration was cancelled.");
                     return ExitCode.Cancelled;
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    error.WriteLine($"The demonstration could not access its files. {exception.Message}");
+                    return ExitCode.ExecutionFailed;
                 }
             case ["run", var id, ..] when catalog.Find(id) is { } benchmark && ReadRunOptions(args) is { } options:
                 var result = await BenchmarkLauncher.RunAsync(benchmark, options.Profile, options.Workspace, cancellationToken);

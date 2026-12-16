@@ -35,7 +35,7 @@ dotnet run --project src/DotNetPerformanceLab.Console -c Release --no-build
 dotnet run --project src/DotNetPerformanceLab.Console -c Release --no-build -- --list
 ```
 
-Use an interactive ANSI terminal to select a category with the arrow keys and Enter, then select the benchmark ID. The action menu opens the packaged guide, runs the demonstration, or starts an out-of-process run. Launch from the workspace for measurements. Use `--list` or `--help` for plain output in redirected environments.
+Use an interactive ANSI terminal to select a category with the arrow keys and Enter, then select the benchmark ID. The action menu opens the packaged guide, runs the demonstration, or starts an out-of-process run. The result view shows up to ten measured cases and identifies the full Markdown report and numeric evidence. Launch from the workspace for measurements. Use `--list` or `--help` for plain output in redirected environments.
 
 ## Benchmark host metadata
 

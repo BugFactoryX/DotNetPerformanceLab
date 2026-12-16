@@ -1,25 +1,14 @@
 # DotNetPerformanceLab engineering guidelines
 
-[AGENTS.md](../AGENTS.md) owns authorization and scope. This document owns mandatory engineering rules. Use the [architecture](ARCHITECTURE.md) for dependency boundaries and the [contribution guide](../CONTRIBUTING.md) for verification commands.
+[AGENTS.md](../AGENTS.md) provides the repository invariants and task routing. This document owns technical rules and engineering defaults. Use the [architecture](ARCHITECTURE.md) for dependency boundaries and the [contribution guide](../CONTRIBUTING.md) for verification commands.
 
 ## Development governance
 
-- **GOV-001** Apply the current rules from the first implementation step. Protect approved public contracts and existing work.
-- **GOV-002** Record existing deviations with evidence and rule IDs. Fix them within the approved scope when the fix preserves authorized behavior.
-- **GOV-003** Change governance when a demonstrated need or approved architectural decision requires it.
-- **GOV-004** Add enforcement tooling only for a named need within the approved task scope. Document the control it implements.
-- **GOV-005** Review each implementation against the applicable rules. Cite source, rule, severity, effect and the smallest correction in every finding.
-- **GOV-006** Resolve rule violations at the owner. A rule change requires its own engineering justification.
-- **GOV-007** Select the highest applicable risk mode. Reassess when scope or evidence changes.
-- **GOV-008** A STOP_REQUIRED record identifies the action, path or resource, governing rule, observed and missing facts, and the decision required.
-- **GOV-009** Keep each rule at one canonical owner. Local instructions and client adapters route to the relevant rule.
-- **GOV-010** Close each implementation ETAP with a review independent of the implementer. Re-run affected checks and obtain independent re-review after blocking findings are corrected.
-
-| Risk mode | Work and evidence |
+| Plane | Canonical guide |
 | --- | --- |
-| LIGHT | Reversible local changes. Confirm ownership and perform focused source and output checks. |
-| STANDARD | Ordinary changes. Identify callers and contracts. Run the required checks and review the diff. |
-| STRICT | Architecture, durable contracts, security or publication. Record alternatives, affected components and rollback implications. Obtain scope approval before implementation, then independent review and maintainer sign-off before landing. |
+| Authority | [Precedence, approval and rule ownership](governance/authority.md) |
+| Workflow | [Risk modes, verification, independent review and STOP_REQUIRED](governance/workflow.md) |
+| Enforcement | [Controls and the evidence they produce](governance/enforcement.md) |
 
 ## Coding standards
 
@@ -32,6 +21,8 @@
 - **TYPE-001** Use descriptive identifiers and typed categories, outcomes and configuration where they carry a contract. Keep wire IDs and exit codes stable. Name meaningful technical bounds.
 - **ASYNC-001** Use native asynchronous I/O, propagate cancellation, and keep timeout and disposal ownership explicit. Observe completion and failures of started tasks and child processes.
 - **ASYNC-006** Closing or cancelling an operation must preserve coherent state and release resources. Coordinate child-process cleanup at the process owner.
+
+Prefer the smallest design that gives the scenario a clear owner. Reuse an existing project boundary or direct implementation when it fits. Add an interface or layer when it expresses a real dependency, a second implementation or a demonstrated testing need.
 
 Use PascalCase for .NET project folders, namespaces, types and constants. Match a top-level focused type to its filename, use camelCase for locals and parameters, and prefix private instance fields with an underscore. Use file-scoped namespaces and the repository's [editor settings](../.editorconfig). Use lowercase slugs for catalog IDs and paths the registry exposes.
 
@@ -79,10 +70,7 @@ Apply these rules alongside the [measurement guide](MEASUREMENT.md) and [result 
 - **TEST-001** Test changed behavior with representative success, invalid input and failure cases. Add deterministic equivalence tests for each measured variant.
 - **TEST-002** Exercise the entry point an assertion describes. Prove CLI contracts through redirected process I/O. Use explicit capabilities and scripted input for console fixtures.
 - **TEST-003** Record the stage supported by the evidence, such as build, test, CLI, menu, publish, host startup or actual benchmark. Verify the affected package or resource outside the repository working directory.
-- **GATE-001** Use locked restore, Release build and tests, formatter verification, whitespace checks and applicable publish smoke. Verify documentation links and commands on changed paths.
-- **GATE-002** Exercise Windows and Linux when the change crosses a terminal, filesystem, process or build boundary. A configured workflow and a completed hosted run are distinct evidence.
-
-Review the changed paths and dependency graph against their scopes. Use a finding format with severity, rule, file and line, observed impact, and corrective action. Include gaps that affect demonstrated behavior. Follow GOV-010 for each implementation ETAP.
+Use the [verification and review workflow](governance/workflow.md#verification-and-review) for GATE-001, GATE-002 and GOV-010.
 
 ## Documentation and publishing
 

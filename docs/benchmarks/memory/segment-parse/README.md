@@ -66,3 +66,7 @@ Consider span parsing when valid records are processed continuously and intermed
 ## When not to use
 
 Consider retaining token strings when callers need persistent tokens or an API requires strings. Other formats, streaming across buffer boundaries and UTF-8 input require their own contracts.
+
+## Console capture
+
+The README screenshots show a separate standard run, `20261216T085952806Z-55afad806a49466fbc44bb7cb0be526b`, with nine measured cases. The Release run used .NET 10.0.16 and BenchmarkDotNet 0.15.8 on an Intel Core i7-11800H in an Ubuntu 24.04.5 LTS container under WSL2. Its source SHA-256 is `5155e567ac72c5c4010d8c775548b060427ed4d3e51e62c8c81d5ec3dae0c346`. The local bundle under `artifacts/runs/20261216T085952806Z-55afad806a49466fbc44bb7cb0be526b/` retains the normalized results, native exports and ten verified file digests.

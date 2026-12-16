@@ -13,6 +13,7 @@ internal static class CatalogMenu
             .Append(new MenuChoice(null, ExitLabel))
             .ToArray();
 
+        terminal.MarkupLine("[bold aqua]DotNetPerformanceLab[/]");
         while (true)
         {
             var choice = await terminal.PromptAsync(new SelectionPrompt<MenuChoice>()
@@ -27,17 +28,13 @@ internal static class CatalogMenu
 
             var benchmarks = catalog.GetByCategory(category.Id);
             terminal.WriteLine(category.Name);
-            if (benchmarks.Count == 0)
-            {
-                terminal.WriteLine("No benchmarks registered.");
-            }
-
             if (benchmarks.Count > 0)
             {
                 await BrowseAsync(terminal, benchmarks, cancellationToken);
                 continue;
             }
 
+            terminal.WriteLine("No benchmarks registered.");
             var navigation = await terminal.PromptAsync(new SelectionPrompt<Navigation>()
                 .Title("Return to the category list or exit")
                 .UseConverter(action => action == Navigation.Back ? BackLabel : ExitLabel)
@@ -72,31 +69,48 @@ internal static class CatalogMenu
             switch (action)
             {
                 case "Demonstration":
-                    terminal.WriteLine(await scenario.DemonstrateAsync(cancellationToken));
-                    break;
-                case "Documentation":
-                    var path = BenchmarkGuide.Locate(benchmark);
-                    terminal.WriteLine(path ?? "The packaged benchmark guide is unavailable.");
-                    if (path is not null)
+                    try
                     {
-                        terminal.Write(new Text(await File.ReadAllTextAsync(path, cancellationToken)));
-                        terminal.WriteLine();
+                        terminal.WriteLine(await scenario.DemonstrateAsync(cancellationToken));
+                    }
+                    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                    {
+                        terminal.WriteLine($"The demonstration could not access its files. {exception.Message}");
                     }
 
+                    break;
+                case "Documentation":
+                    await ShowGuideAsync(terminal, benchmark, cancellationToken);
                     break;
                 case "Run standard benchmark":
                 case "Run smoke":
                     var profile = action == "Run smoke" ? BenchmarkProfile.Smoke : BenchmarkProfile.Standard;
                     terminal.WriteLine($"Starting {profile.ToString().ToLowerInvariant()} measurement. Press Ctrl+C to cancel.");
                     var result = await BenchmarkLauncher.RunAsync(benchmark, profile, null, cancellationToken);
-                    terminal.WriteLine(result.ArtifactDirectory ?? result.Message ?? result.Status);
-                    if (result.Message is not null && result.ArtifactDirectory is not null)
-                    {
-                        terminal.WriteLine(result.Message);
-                    }
-
+                    BenchmarkRunView.Write(terminal, profile, result);
                     break;
             }
+        }
+    }
+
+    private static async Task ShowGuideAsync(IAnsiConsole terminal, BenchmarkDescriptor benchmark, CancellationToken cancellationToken)
+    {
+        if (BenchmarkGuide.Locate(benchmark) is not { } path)
+        {
+            terminal.WriteLine("The packaged benchmark guide is unavailable.");
+            return;
+        }
+
+        try
+        {
+            var guide = await File.ReadAllTextAsync(path, cancellationToken);
+            terminal.WriteLine(path);
+            terminal.Write(new Text(guide));
+            terminal.WriteLine();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            terminal.WriteLine($"The packaged benchmark guide could not be read. {exception.Message}");
         }
     }
 

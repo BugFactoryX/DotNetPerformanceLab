@@ -109,8 +109,17 @@ public static class BenchmarkLauncher
 
         var manifest = new BenchmarkManifest(1, runId, benchmark.Id, scenario.DataRecipe, profileName, state,
             started, DateTimeOffset.UtcNow, before, after?.Sha256, results?.Environment, hostExitCode, message);
-        await BenchmarkArtifact.FinalizeAsync(pendingDirectory, finalDirectory, manifest, results);
-        return new BenchmarkRunOutcome(code, state, finalDirectory, message);
+        try
+        {
+            await BenchmarkArtifact.FinalizeAsync(pendingDirectory, finalDirectory, manifest, results);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return new BenchmarkRunOutcome(ExitCode.ExecutionFailed, "failed", pendingDirectory,
+                $"Could not finalize the benchmark bundle. {exception.Message}");
+        }
+
+        return new BenchmarkRunOutcome(code, state, finalDirectory, message) { Results = results };
     }
 
     private static void WriteHostLogs(string directory, string output, string error)

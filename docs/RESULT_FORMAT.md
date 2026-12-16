@@ -1,6 +1,6 @@
 # Artifacts and result format
 
-The foundation writes its verification outputs under the ignored `artifacts/` directory.
+The lab writes measurement and verification output under the ignored `artifacts/` directory.
 
 | Path | Content |
 | --- | --- |
@@ -12,7 +12,7 @@ The foundation writes its verification outputs under the ignored `artifacts/` di
 
 ## Measurement bundle
 
-Standard runs use `artifacts/runs/<run-id>/`, and smoke runs use `artifacts/verification/benchmarks/<run-id>/`. The launcher finalizes a pending directory on the same volume. It briefly retries Windows access and sharing errors during the final rename. A rename that still fails preserves the pending bundle and reports the error. A failed, timed-out or cancelled run retains its status and available diagnostic evidence. The two profiles share the bundle schema.
+Standard runs use `artifacts/runs/<run-id>/`, and smoke runs use `artifacts/verification/benchmarks/<run-id>/`. The launcher finalizes a pending directory on the same volume. It briefly retries Windows access and sharing errors during the final rename. A rename that still fails returns the pending directory and reports the error. A failed, timed-out or cancelled run retains its status and available diagnostic evidence. The two profiles share the bundle schema.
 
 | File | Content |
 | --- | --- |
@@ -24,7 +24,7 @@ Standard runs use `artifacts/runs/<run-id>/`, and smoke runs use `artifacts/veri
 
 The source identifier hashes the concatenated UTF-8 records `relative-path + NUL + lowercase SHA-256(file bytes) + LF` in ordinal path order. Inputs are the workspace's tracked and nonignored untracked C# sources, project and lock files in `src/` and `benchmarks/`, plus root build and package configuration and solution. The manifest includes the file digests and verifies the source identity across successful measurements. An unborn Git branch is recorded with a null commit.
 
-The normalized ratio is a row's mean divided by the matching baseline mean. The native BenchmarkDotNet ratio has its own estimator. Report missing values as unavailable and interpret rates within the declared operation unit. See [the provenance ADR](adr/0002-result-provenance.md).
+The normalized ratio is a row's mean divided by the matching baseline mean. The native BenchmarkDotNet ratio has its own estimator. Report missing values as unavailable and interpret rates within the declared operation unit. Read guide results against their recorded run ID and source digest. A later source digest can describe a presentation or reporting change. See [the provenance ADR](adr/0002-result-provenance.md).
 
 First-use and deployment bundles declare `environment.processMeasurement`. Their primary evidence in `raw/runtime-process/observations.json` contains independent samples, timed operation counts, and available managed allocation, GC, CPU and working-set observations. The first-launch deployment row has one sample per variant and therefore has no dispersion estimate. The publication evidence records each variant's PASS, FAIL or NOT SUPPORTED result, file counts, sizes and SHA-256 values. JIT disassembly and separate SIMD CPU measurements have designated raw subdirectories.
 

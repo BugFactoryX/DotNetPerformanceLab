@@ -45,9 +45,7 @@ internal static class BenchmarkArtifact
         {
             var groupRows = result.Metrics.Where(row => row.Group == group.Name).ToArray();
             if (groupRows.Length != (profile == BenchmarkProfile.Smoke ? group.SmokeCases : group.StandardCases) ||
-                groupRows.Any(row => row.Samples <= 0 || row.MeasuredIterations < row.Samples ||
-                    row.Unit != group.OperationUnit || row.AllocatedBytes is null ||
-                    string.IsNullOrWhiteSpace(row.Variant) || string.IsNullOrWhiteSpace(row.Parameters)) ||
+                groupRows.Any(row => row.Unit != group.OperationUnit || !IsValidMicrobenchmarkMetric(row)) ||
                 groupRows.GroupBy(row => row.Parameters).Any(rows =>
                     rows.Count(row => row.Baseline) != 1 || rows.Count() < group.MinimumVariants ||
                     rows.Select(row => row.Variant).Distinct(StringComparer.Ordinal).Count() != rows.Count()))
@@ -116,6 +114,15 @@ internal static class BenchmarkArtifact
             }
         }
     }
+
+    private static bool IsValidMicrobenchmarkMetric(BenchmarkMetric row) =>
+        row.Samples > 0 && row.MeasuredIterations >= row.Samples && row.WarmupIterations >= 0 &&
+        !string.IsNullOrWhiteSpace(row.Variant) && !string.IsNullOrWhiteSpace(row.Parameters) &&
+        IsNonnegative(row.MeanNs) && IsNonnegative(row.MedianNs) && row.AllocatedBytes is >= 0 &&
+        IsNonnegative(row.ErrorNs) && IsNonnegative(row.StdDevNs) && IsNonnegative(row.Ratio) &&
+        IsNonnegative(row.Gen0Per1000) && IsNonnegative(row.Gen1Per1000) && IsNonnegative(row.Gen2Per1000);
+
+    private static bool IsNonnegative(double? value) => value is null || (double.IsFinite(value.Value) && value.Value >= 0);
 
     private static string RenderReport(BenchmarkManifest manifest, BenchmarkResults results)
     {

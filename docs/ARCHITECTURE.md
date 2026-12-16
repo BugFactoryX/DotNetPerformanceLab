@@ -4,18 +4,19 @@ The solution targets `net10.0` with nullable reference types. Build settings and
 
 ```mermaid
 flowchart LR
-    CLI["Cli"] --> Core
-    TUI["Console"] --> Core
+    CLI["Headless CLI"] --> Core
+    TUI["Interactive console"] --> Core
     Core --> Workloads
     TUI --> Spectre["Spectre.Console"]
     Micro["Benchmarks.Micro"] --> Core
     Micro --> Workloads
     Micro --> BDN["BenchmarkDotNet"]
-    Micro -->|child process| Probe["RuntimeProbe"]
-    Micro -->|child process| JsonProbe
+    Micro -.->|build order and child process| Probe["RuntimeProbe"]
+    Micro -.->|build order and child process| JsonProbe
     Probe --> Workloads
     JsonProbe --> Workloads
     Unit["UnitTests"] --> Core
+    Unit --> Workloads
     Shell["CliTests"] --> CLI
     Shell --> TUI
     Shell --> Micro
@@ -41,6 +42,71 @@ The [console entry point](../src/DotNetPerformanceLab.Console/Program.cs) checks
 
 ## Measurement boundary
 
-The [launcher](../src/DotNetPerformanceLab.Core/Execution/BenchmarkLauncher.cs) resolves a workspace and runs the fixed micro host project with an argument list. The [micro host](../benchmarks/DotNetPerformanceLab.Benchmarks.Micro/MicroBenchmarkRun.cs) resolves exact types from the catalog in its own assembly. BenchmarkDotNet creates the Release measurement process. The presentation layer awaits completion. The launcher validates evidence and finalizes an immutable bundle after the timed operation. [Execution boundary ADR](adr/0001-execution-boundaries.md) · [BenchmarkDotNet process model](https://benchmarkdotnet.org/articles/guides/how-it-works.html)
+The launcher resolves a workspace from an explicit path or from the current directory and its ancestors. It holds a workspace run lease, snapshots measurement inputs and starts the fixed micro host project with an argument list. The launcher validates the evidence and finalizes the bundle before returning the result to the frontend. [Launcher](../src/DotNetPerformanceLab.Core/Execution/BenchmarkLauncher.cs) · [Execution boundary ADR](adr/0001-execution-boundaries.md)
+
+```mermaid
+flowchart LR
+    Entry["CLI run or interactive menu"] --> Registry["Select catalog ID and profile"]
+    Registry --> Launch["Resolve workspace and lease"]
+    Launch --> Before["Record source snapshot"]
+    Before --> Host["Start Release microbenchmark host"]
+    Host --> Route{"Scenario measurement type"}
+    Route -->|microbenchmark| BDN["BenchmarkDotNet children"]
+    Route -->|standalone measurement| Probe["Runtime or JSON probe"]
+    BDN --> Evidence["Raw observations and normalized metrics"]
+    Probe --> Evidence
+    Evidence --> Check["Check source again and validate evidence"]
+    Check --> Bundle["Finalize report bundle"]
+```
+
+### Headless CLI flow
+
+`list`, `categories`, `show`, `docs` and `demo` resolve through the catalog. Only `run` launches a measurement host. The CLI writes machine output to stdout and diagnostic text to stderr. [Command dispatcher](../src/DotNetPerformanceLab.Cli/Commands/CliApplication.cs)
+
+```mermaid
+flowchart LR
+    Args["CLI arguments"] --> Command{"Validated command"}
+    Command -->|catalog, documentation, demonstration| Query["Resolve catalog data or guide"]
+    Command -->|run| Launch["Await common benchmark launcher"]
+    Command -->|invalid| Error["Diagnostic and usage exit code"]
+    Query --> Reply["Requested text or JSON on stdout"]
+    Launch --> Reply
+    Launch -->|failure message| Error
+```
+
+### BenchmarkDotNet process isolation
+
+The microbenchmark host resolves exact registered types and builds the job from the profile and scenario. BenchmarkDotNet starts Release children for the measurements. The interactive menu presents the validated results after the launcher completes. [Host](../benchmarks/DotNetPerformanceLab.Benchmarks.Micro/MicroBenchmarkRun.cs) · [BenchmarkDotNet process model](https://benchmarkdotnet.org/articles/guides/how-it-works.html)
+
+```mermaid
+sequenceDiagram
+    participant F as CLI or console
+    participant L as Core launcher
+    participant H as Release microbenchmark host
+    participant B as BenchmarkDotNet child
+    F->>L: Select scenario and profile
+    L->>H: Start child host
+    H->>B: Build and execute configured benchmark
+    B-->>H: Measurements
+    H-->>L: Native export and normalized metrics
+    L-->>F: Validated result and bundle location
+```
 
 The host delegates runtime first use and deployment to the runtime probe in a fresh child process for each sample. It uses a readiness handshake before sampling process memory or releasing a deployed child for warmed execution. The JSON probe measures each first serialization or deserialization in a separate process and exercises generated contracts in trimmed and Native AOT builds. Diagnostic children write their own artifacts. Core matches normalized process results to the raw samples before finalizing a run. [Result provenance ADR](adr/0002-result-provenance.md)
+
+### Result storage and reporting
+
+```mermaid
+flowchart LR
+    Pending["Pending directory with raw output"] --> Validate["Validate normalized results"]
+    Validate -->|completed| Report["Prepare report.md"]
+    Validate -->|failure, timeout or cancellation| Diagnostics["Keep available diagnostics"]
+    Report --> Manifest["Finalize manifest, report and checksums"]
+    Diagnostics --> Manifest
+    Manifest -->|promote| Final["Finalized run directory"]
+    Final --> CLI["CLI JSON with artifact path"]
+    Final --> Console["Console result preview and report paths"]
+    Manifest -->|promotion failure| Partial["Return pending directory"]
+```
+
+Run bundles are preserved by convention and carry checksums for verification. The launcher retains available raw output for unsuccessful runs. When directory promotion fails, it reports the pending directory. [Result format](RESULT_FORMAT.md)

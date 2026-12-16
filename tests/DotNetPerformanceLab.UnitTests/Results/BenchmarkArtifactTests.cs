@@ -67,6 +67,39 @@ public sealed class BenchmarkArtifactTests
     }
 
     [Fact]
+    public void ReadResultsRejectsNegativeMeasurementsDespiteACompleteNativeExport()
+    {
+        var directory = Directory.CreateTempSubdirectory("DotNetPerformanceLab artifact ");
+        try
+        {
+            File.WriteAllText(Path.Combine(directory.FullName, BenchmarkArtifact.ResultsFileName), """
+                {
+                  "environment": { "configuration": "Release", "targetFramework": "net10.0" },
+                  "metrics": [
+                    { "group": "Group", "unit": "lookup", "parameters": "[Size=16]", "variant": "First", "baseline": true,
+                      "samples": 1, "measuredIterations": 1, "meanNs": 10, "medianNs": 10, "allocatedBytes": 0 },
+                    { "group": "Group", "unit": "lookup", "parameters": "[Size=16]", "variant": "Second", "baseline": false,
+                      "samples": 1, "measuredIterations": 1, "meanNs": -1, "medianNs": 10, "allocatedBytes": 0 }
+                  ]
+                }
+                """);
+            var native = Directory.CreateDirectory(Path.Combine(directory.FullName, "raw", "benchmarkdotnet", "results"));
+            File.WriteAllText(Path.Combine(native.FullName, "sample-report-full.json"), """
+                {"Benchmarks":[{"Measurements":[{}]},{"Measurements":[{}]}]}
+                """);
+
+            var error = Assert.Throws<InvalidDataException>(() => BenchmarkArtifact.ReadResults(directory.FullName,
+                [new BenchmarkGroup("Example", "Group", "lookup", 6, 2)], BenchmarkProfile.Smoke));
+
+            Assert.Contains("invalid cases for Group", error.Message);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void ReadResultsRejectsNativeRowsWithoutMeasurements()
     {
         var directory = Directory.CreateTempSubdirectory("DotNetPerformanceLab artifact ");

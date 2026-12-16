@@ -79,6 +79,22 @@ public sealed class BenchmarkCatalogTests
     }
 
     [Fact]
+    public void GuideLookupStaysWithinThePackagedBenchmarkDirectory()
+    {
+        var existing = typeof(BenchmarkCatalogTests).Assembly.Location;
+        var relative = Path.GetRelativePath(AppContext.BaseDirectory, existing);
+        foreach (var path in new[] { existing, relative, $"Docs/benchmarks/../../{relative}", "invalid\0.md", "" })
+        {
+            var descriptor = new BenchmarkDescriptor("collections.fixture", "Fixture", "collections")
+            {
+                Scenario = new BenchmarkScenario(path, "fixture", [], () => "demo")
+            };
+
+            Assert.Null(BenchmarkGuide.Locate(descriptor));
+        }
+    }
+
+    [Fact]
     public void CategoriesOnlyCountTheirRegisteredBenchmarks()
     {
         var collections = new BenchmarkCategory("collections", "Collections");

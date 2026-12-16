@@ -154,6 +154,34 @@ public sealed class ConsoleMenuTests
         Assert.Empty(error.ToString());
     }
 
+    [Fact]
+    public async Task MenuRemainsUsableWhenAFileBasedDemonstrationFails()
+    {
+        using var terminal = new TestConsole();
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        var category = new BenchmarkCategory("example", "Example");
+        var failing = new BenchmarkDescriptor("example.file", "File example", category.Id)
+        {
+            Scenario = new BenchmarkScenario("Docs/benchmarks/example/file/README.md", "fixture", [],
+                () => throw new IOException("Fixture unavailable."))
+        };
+        var catalog = new BenchmarkCatalog([category], [failing]);
+
+        terminal.Profile.Capabilities.Interactive = true;
+        Choose(terminal, 0);
+        Choose(terminal, 0);
+        Choose(terminal, 0);
+        Choose(terminal, 1);
+        Choose(terminal, 1);
+
+        var exitCode = await ConsoleApplication.RunAsync([], catalog, output, error, terminal);
+
+        Assert.Equal(ExitCode.Success, exitCode);
+        Assert.Contains("Fixture unavailable.", terminal.Output);
+        Assert.Empty(error.ToString());
+    }
+
     private static void Choose(TestConsole terminal, int position)
     {
         for (var index = 0; index < position; index++)

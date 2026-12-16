@@ -1,6 +1,6 @@
 # 0002 – Result provenance
 
-**Status** Accepted design
+**Status** Accepted
 
 ## Context
 
