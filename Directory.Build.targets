@@ -1,0 +1,25 @@
+<Project>
+  <ItemGroup Condition="'$(IncludeLabGuides)' == 'true'">
+    <LabGuideFile Include="$(MSBuildThisFileDirectory)docs/benchmarks/**/*.md"
+                  Link="Docs/benchmarks/%(RecursiveDir)%(Filename)%(Extension)" />
+    <LabGuideFile Include="$(MSBuildThisFileDirectory)docs/MEASUREMENT.md;$(MSBuildThisFileDirectory)docs/engineering-guidelines.md;$(MSBuildThisFileDirectory)docs/BENCHMARK_INDEX.md;$(MSBuildThisFileDirectory)docs/GETTING_STARTED.md"
+                  Link="Docs/%(Filename)%(Extension)" />
+    <LabGuideFile Include="$(MSBuildThisFileDirectory)src/DotNetPerformanceLab.Workloads/**/*.cs"
+                  Exclude="$(MSBuildThisFileDirectory)src/DotNetPerformanceLab.Workloads/bin/**;$(MSBuildThisFileDirectory)src/DotNetPerformanceLab.Workloads/obj/**"
+                  Link="src/DotNetPerformanceLab.Workloads/%(RecursiveDir)%(Filename)%(Extension)" />
+    <LabGuideFile Include="$(MSBuildThisFileDirectory)benchmarks/DotNetPerformanceLab.Benchmarks.Micro/**/*.cs"
+                  Exclude="$(MSBuildThisFileDirectory)benchmarks/DotNetPerformanceLab.Benchmarks.Micro/bin/**;$(MSBuildThisFileDirectory)benchmarks/DotNetPerformanceLab.Benchmarks.Micro/obj/**"
+                  Link="benchmarks/DotNetPerformanceLab.Benchmarks.Micro/%(RecursiveDir)%(Filename)%(Extension)" />
+    <LabGuideFile Include="$(MSBuildThisFileDirectory)benchmarks/DotNetPerformanceLab.RuntimeProbe/*.cs;$(MSBuildThisFileDirectory)benchmarks/DotNetPerformanceLab.RuntimeProbe/*.csproj"
+                  Link="benchmarks/DotNetPerformanceLab.RuntimeProbe/%(Filename)%(Extension)" />
+    <LabGuideFile Include="$(MSBuildThisFileDirectory)benchmarks/DotNetPerformanceLab.JsonProbe/*.cs;$(MSBuildThisFileDirectory)benchmarks/DotNetPerformanceLab.JsonProbe/*.csproj"
+                  Link="benchmarks/DotNetPerformanceLab.JsonProbe/%(Filename)%(Extension)" />
+    <LabGuideFile Include="$(MSBuildThisFileDirectory)tests/DotNetPerformanceLab.UnitTests/Workloads/*.cs"
+                  Link="tests/DotNetPerformanceLab.UnitTests/Workloads/%(Filename)%(Extension)" />
+    <LabGuideFile Include="$(MSBuildThisFileDirectory)tests/DotNetPerformanceLab.CliTests/SerializationCodecTests.cs"
+                  Link="tests/DotNetPerformanceLab.CliTests/%(Filename)%(Extension)" />
+    <Content Include="@(LabGuideFile)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

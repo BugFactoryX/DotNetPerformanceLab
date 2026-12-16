@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetPerformanceLab.Benchmarks.Micro" />
+    <InternalsVisibleTo Include="DotNetPerformanceLab.CliTests" />
+    <InternalsVisibleTo Include="DotNetPerformanceLab.UnitTests" />
+    <ProjectReference Include="../DotNetPerformanceLab.Workloads/DotNetPerformanceLab.Workloads.csproj" />
+  </ItemGroup>
+</Project>

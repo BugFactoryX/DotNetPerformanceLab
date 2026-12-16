@@ -1,0 +1,10 @@
+global using System;
+global using System.Diagnostics;
+global using System.Globalization;
+global using System.IO;
+global using System.Runtime.CompilerServices;
+global using System.Security.Cryptography;
+global using System.Text.Json;
+global using System.Threading.Tasks;
+global using DotNetPerformanceLab.JsonProbe;
+global using DotNetPerformanceLab.Workloads.Serialization;

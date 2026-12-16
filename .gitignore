@@ -1,0 +1,19 @@
+# Build, package, and verification outputs
+[Bb]in/
+[Oo]bj/
+artifacts/
+[Tt]est[Rr]esults/
+BenchmarkDotNet.Artifacts/
+*.trx
+*.dmp
+*.nettrace
+
+# Local editor state
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+.DS_Store
+Thumbs.db

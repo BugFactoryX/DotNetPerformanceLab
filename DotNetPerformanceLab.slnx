@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DotNetPerformanceLab.Cli/DotNetPerformanceLab.Cli.csproj" />
+    <Project Path="src/DotNetPerformanceLab.Console/DotNetPerformanceLab.Console.csproj" />
+    <Project Path="src/DotNetPerformanceLab.Core/DotNetPerformanceLab.Core.csproj" />
+    <Project Path="src/DotNetPerformanceLab.Workloads/DotNetPerformanceLab.Workloads.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/DotNetPerformanceLab.Benchmarks.Micro/DotNetPerformanceLab.Benchmarks.Micro.csproj" />
+    <Project Path="benchmarks/DotNetPerformanceLab.JsonProbe/DotNetPerformanceLab.JsonProbe.csproj" />
+    <Project Path="benchmarks/DotNetPerformanceLab.RuntimeProbe/DotNetPerformanceLab.RuntimeProbe.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DotNetPerformanceLab.CliTests/DotNetPerformanceLab.CliTests.csproj" />
+    <Project Path="tests/DotNetPerformanceLab.UnitTests/DotNetPerformanceLab.UnitTests.csproj" />
+  </Folder>
+</Solution>

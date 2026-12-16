@@ -1,0 +1,10 @@
+global using System;
+global using System.IO;
+global using System.Text;
+global using System.Text.Json;
+global using System.Threading;
+global using System.Threading.Tasks;
+global using DotNetPerformanceLab.Cli.Commands;
+global using DotNetPerformanceLab.Core.Catalog;
+global using DotNetPerformanceLab.Core.Execution;
+global using SystemConsole = System.Console;

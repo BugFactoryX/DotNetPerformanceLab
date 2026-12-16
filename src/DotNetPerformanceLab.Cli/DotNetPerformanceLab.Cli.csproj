@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IncludeLabGuides>true</IncludeLabGuides>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DotNetPerformanceLab.Core/DotNetPerformanceLab.Core.csproj" />
+  </ItemGroup>
+</Project>

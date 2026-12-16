@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetPerformanceLab.CliTests" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="protobuf-net" />
+    <ProjectReference Include="../DotNetPerformanceLab.JsonProbe/DotNetPerformanceLab.JsonProbe.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../DotNetPerformanceLab.RuntimeProbe/DotNetPerformanceLab.RuntimeProbe.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../src/DotNetPerformanceLab.Core/DotNetPerformanceLab.Core.csproj" />
+    <ProjectReference Include="../../src/DotNetPerformanceLab.Workloads/DotNetPerformanceLab.Workloads.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+global using System;
+global using System.Collections.Generic;
+global using System.IO;
+global using System.Linq;
+global using System.Threading;
+global using System.Threading.Tasks;
+global using DotNetPerformanceLab.Console.Presentation;
+global using DotNetPerformanceLab.Core.Catalog;
+global using DotNetPerformanceLab.Core.Execution;
+global using Spectre.Console;
+global using SystemConsole = System.Console;
